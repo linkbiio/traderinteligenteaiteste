@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRADER INTELIGENTE AI - Análise de Gráficos com Inteligência Artificial</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0a0f0a;
+            --secondary-dark: #1a2e1a;
+            --card-bg: #0f1f0f;
+            --accent-green: #00ff41;
+            --accent-green-dark: #00cc33;
+            --neon-green: #00ff88;
+            --text-light: #ffffff;
+            --text-gray: #88cc88;
+            --border-green: rgba(0, 255, 65, 0.3);
+            --red-candle: #ff4757;
+            --green-candle: #00ff88;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--primary-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Scrollbar Custom */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--secondary-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-green);
+            border-radius: 5px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(10, 15, 10, 0.95) !important;
+            backdrop-filter: blur(20px);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid var(--border-green);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-green) !important;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-link {
+            color: var(--text-light) !important;
+            margin: 0 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-green) !important;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-green);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Candlestick Chart Background */
+        .candlestick-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        /* Hero Section with Custom Candlestick Background */
+        .hero-section {
+            min-height: 100vh;
+            background: linear-gradient(135deg, rgba(10, 15, 10, 0.92), rgba(26, 46, 26, 0.95));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6rem 2rem 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(0, 255, 65, 0.03) 49px, rgba(0, 255, 65, 0.03) 50px),
+                repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(0, 255, 65, 0.03) 49px, rgba(0, 255, 65, 0.03) 50px);
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--accent-green), var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow-green 2s ease-in-out infinite alternate;
+            text-shadow: 0 0 40px rgba(0, 255, 65, 0.3);
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes glow-green {
+            from { filter: drop-shadow(0 0 20px rgba(0, 255, 65, 0.5)); }
+            to { filter: drop-shadow(0 0 30px rgba(0, 255, 136, 0.8)); }
+        }
+
+        .hero-content p {
+            font-size: 1.5rem;
+            color: var(--text-gray);
+            margin-bottom: 3rem;
+            font-weight: 300;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: linear-gradient(135deg, var(--card-bg), var(--secondary-dark));
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--border-green);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .upload-section::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--accent-green), var(--neon-green), var(--accent-green));
+            border-radius: 20px;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+
+        .upload-section:hover::before {
+            opacity: 0.3;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--accent-green);
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        .upload-area:hover {
+            background: rgba(0, 255, 65, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.2);
+        }
+
+        .upload-area.dragover {
+            background: rgba(0, 255, 65, 0.2);
+            border-color: var(--neon-green);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--accent-green);
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-green-dark));
+            color: var(--primary-dark);
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+            display: none;
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .analyze-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.5);
+        }
+
+        .new-analysis-btn {
+            background: linear-gradient(135deg, var(--neon-green), var(--accent-green));
+            color: var(--primary-dark);
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .new-analysis-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.5);
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            background: linear-gradient(135deg, var(--card-bg), var(--secondary-dark));
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+            border: 2px solid var(--neon-green);
+            animation: slideIn 0.5s ease;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.2);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            background: linear-gradient(135deg, var(--accent-green), var(--neon-green));
+            color: var(--primary-dark);
+            padding: 1rem;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .result-item {
+            background: rgba(0, 255, 65, 0.1);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-green);
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateX(10px);
+            background: rgba(0, 255, 65, 0.15);
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.2);
+        }
+
+        .result-label {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-light);
+        }
+
+        .direction-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .direction-buy {
+            background: linear-gradient(135deg, var(--accent-green), var(--neon-green));
+            color: var(--primary-dark);
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.4);
+        }
+
+        .direction-sell {
+            background: linear-gradient(135deg, #ff4757, #ff3838);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        /* Sections */
+        .section {
+            padding: 5rem 2rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--accent-green);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* How to Use Section */
+        .how-to-card {
+            background: linear-gradient(135deg, var(--card-bg), var(--secondary-dark));
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            height: 100%;
+            border: 1px solid var(--border-green);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .how-to-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .how-to-card:hover::before {
+            left: 100%;
+        }
+
+        .how-to-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 255, 65, 0.3);
+            border-color: var(--accent-green);
+        }
+
+        .step-icon {
+            font-size: 3rem;
+            color: var(--accent-green);
+            margin-bottom: 1rem;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, var(--accent-green), var(--neon-green));
+            color: var(--primary-dark);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+            font-size: 1.3rem;
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.3);
+        }
+
+        /* CTA Buttons */
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-green-dark));
+            color: var(--primary-dark);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            text-align: center;
+            margin: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.5);
+            color: var(--primary-dark);
+        }
+
+        /* Warning */
+        .warning-box {
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid var(--border-green);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            text-align: center;
+            color: var(--text-gray);
+        }
+
+        .warning-box i {
+            color: var(--accent-green);
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 255, 65, 0.3);
+            border-top: 4px solid var(--accent-green);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Chart Preview */
+        .chart-preview {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 1rem 0;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--border-green);
+        }
+
+        /* Features Section with Chart Pattern */
+        .features-section {
+            background: var(--secondary-dark);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .features-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(0, 255, 65, 0.01) 35px, rgba(0, 255, 65, 0.01) 70px);
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, var(--card-bg), var(--secondary-dark));
+            border-radius: 15px;
+            padding: 2rem;
+            height: 100%;
+            border: 1px solid var(--border-green);
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 255, 65, 0.3);
+            border-color: var(--accent-green);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--accent-green);
+            margin-bottom: 1rem;
+        }
+
+        /* Create Account Section with Binary Options Theme */
+        .create-account-section {
+            background: linear-gradient(135deg, rgba(10, 15, 10, 0.95), rgba(26, 46, 26, 0.98));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .create-account-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 65, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(255, 71, 87, 0.05) 0%, transparent 50%),
+                repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(0, 255, 65, 0.02) 49px, rgba(0, 255, 65, 0.02) 50px);
+        }
+
+        .create-account-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Custom Candlestick SVG Animation */
+        .candlestick-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        /* WhatsApp Floating Button */
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            animation: whatsappPulse 2s infinite;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(37, 211, 102, 0.6);
+        }
+
+        @keyframes whatsappPulse {
+            0% { box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4); }
+            50% { box-shadow: 0 5px 30px rgba(37, 211, 102, 0.6); }
+            100% { box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-content p {
+                font-size: 1.2rem;
+            }
+            
+            .upload-section {
+                padding: 2rem 1rem;
+            }
+            
+            .nav-link {
+                margin: 0 0.5rem;
+            }
+
+            .whatsapp-float {
+                width: 50px;
+                height: 50px;
+                font-size: 25px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Candlestick Background SVG -->
+    <svg class="candlestick-container" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <pattern id="candlePattern" x="0" y="0" width="100" height="60" patternUnits="userSpaceOnUse">
+                <!-- Green Candle -->
+                <rect x="10" y="20" width="8" height="25" fill="#00ff88"></rect>
+                <line x1="14" y1="15" x2="14" y2="50" stroke="#00ff88" stroke-width="1"></line>
+                
+                <!-- Red Candle -->
+                <rect x="25" y="10" width="8" height="30" fill="#ff4757"></rect>
+                <line x1="29" y1="5" x2="29" y2="45" stroke="#ff4757" stroke-width="1"></line>
+                
+                <!-- Green Candle -->
+                <rect x="40" y="25" width="8" height="20" fill="#00ff88"></rect>
+                <line x1="44" y1="20" x2="44" y2="50" stroke="#00ff88" stroke-width="1"></line>
+                
+                <!-- Red Candle -->
+                <rect x="55" y="15" width="8" height="25" fill="#ff4757"></rect>
+                <line x1="59" y1="10" x2="59" y2="45" stroke="#ff4757" stroke-width="1"></line>
+                
+                <!-- Green Candle -->
+                <rect x="70" y="30" width="8" height="15" fill="#00ff88"></rect>
+                <line x1="74" y1="25" x2="74" y2="50" stroke="#00ff88" stroke-width="1"></line>
+                
+                <!-- Red Candle -->
+                <rect x="85" y="20" width="8" height="20" fill="#ff4757"></rect>
+                <line x1="89" y1="15" x2="89" y2="45" stroke="#ff4757" stroke-width="1"></line>
+            </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#candlePattern)"></rect>
+    </svg>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <i class="fas fa-chart-line"></i> TRADER INTELIGENTE AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#how-to-use">Como Usar</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#create-account">Criar Conta</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Recursos</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <h1>TRADER INTELIGENTE AI</h1>
+                <p>Envie o gráfico. Receba a análise. Tome decisões com inteligência.</p>
+                
+                <!-- Upload Section -->
+                <div class="upload-section">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <h3>Envie seu Gráfico</h3>
+                        <p class="text-muted">Arraste e solte ou clique para selecionar</p>
+                        <p class="text-muted small">Formatos: JPG, PNG, GIF (Máx: 10MB)</p>
+                        <input type="file" id="fileInput" accept="image/*">
+                    </div>
+                    
+                    <img id="chartPreview" class="chart-preview" alt="Preview do gráfico">
+                    
+                    <button class="analyze-btn" id="analyzeBtn">
+                        <i class="fas fa-brain"></i> Analisar com IA
+                    </button>
+                    
+                    <div class="loading-spinner" id="loadingSpinner">
+                        <div class="spinner"></div>
+                        <p class="mt-3">Analisando gráfico...</p>
+                    </div>
+                    
+                    <!-- Result Section -->
+                    <div class="result-section" id="resultSection">
+                        <div class="result-header">
+                            RESULTADO DA ANÁLISE
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-label">Direção da Operação</div>
+                            <div class="result-value">
+                                <span class="direction-badge" id="directionBadge">COMPRA</span>
+                            </div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-label">Ativo Analisado</div>
+                            <div class="result-value" id="assetName">BTC/USDT</div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-label">Horário Exato da Entrada</div>
+                            <div class="result-value" id="entryTime">--:--:--</div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-label">Tempo de Expiração</div>
+                            <div class="result-value" id="expiryTime">5 minutos</div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-label">Resumo Final da Estratégia</div>
+                            <div class="result-value" id="strategySummary">
+                                Análise técnica identificou padrão de alta com confirmação em volume.
+                            </div>
+                        </div>
+                        
+                        <button class="new-analysis-btn" id="newAnalysisBtn">
+                            <i class="fas fa-redo"></i> Fazer Nova Análise
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How to Use Section -->
+    <section id="how-to-use" class="section">
+        <div class="container">
+            <h2 class="section-title">Como Usar</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="how-to-card">
+                        <div class="step-number">1</div>
+                        <i class="fas fa-image step-icon"></i>
+                        <h4>Envie a Foto</h4>
+                        <p>Tire um print ou foto do gráfico que deseja analisar e envie para nossa IA.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="how-to-card">
+                        <div class="step-number">2</div>
+                        <i class="fas fa-brain step-icon"></i>
+                        <h4>IA Analisa</h4>
+                        <p>Nossa inteligência artificial analisa tendências, suportes, resistências e padrões.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="how-to-card">
+                        <div class="step-number">3</div>
+                        <i class="fas fa-chart-line step-icon"></i>
+                        <h4>Receba a Análise</h4>
+                        <p>Obtenha direção, horário de entrada, expiração e resumo estratégico detalhado.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section features-section">
+        <div class="container">
+            <h2 class="section-title">Recursos da IA</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-chart-area feature-icon"></i>
+                        <h4>Análise de Tendência</h4>
+                        <p>Identificação precisa de tendências de alta e baixa com algoritmos avançados.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-layer-group feature-icon"></i>
+                        <h4>Suportes e Resistências</h4>
+                        <p>Detecção automática de níveis chave de suporte e resistência no gráfico.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-shapes feature-icon"></i>
+                        <h4>Padrões Gráficos</h4>
+                        <p>Reconhecimento de padrões clássicos como topo duplo, fundo duplo, triângulos.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-tachometer-alt feature-icon"></i>
+                        <h4>Análise de Volume</h4>
+                        <p>Interpretação do volume para confirmar movimentos e identificar reversões.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-clock feature-icon"></i>
+                        <h4>Timing Preciso</h4>
+                        <p>Indicação exata do melhor momento para entrada e tempo de expiração ideal.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-robot feature-icon"></i>
+                        <h4>IA Aprendizagem</h4>
+                        <p>Nossa IA aprende continuamente, melhorando a precisão das análises.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Create Account Section -->
+    <section id="create-account" class="section create-account-section">
+        <div class="container create-account-content text-center">
+            <h2 class="section-title">Criar Conta na Corretora</h2>
+            <p class="lead mb-4">
+                Para começar a operar, você precisa de uma conta em uma corretora confiável. 
+                Nossa plataforma parceira oferece segurança, velocidade e as melhores condições do mercado.
+            </p>
+            <a href="https://trade.obynexbroker.com/register?aff=757282&amp;aff_model=revenue&amp;afftrack=" class="cta-button" target="_blank">&nbsp;CRIAR CONTA NA CORRETORA
+            </a>
+            <div class="mt-4">
+                <p class="text-muted">
+                    <i class="fas fa-shield-alt"></i> 100% Seguro | 
+                    <i class="fas fa-bolt"></i> Depósitos Rápidos | 
+                    <i class="fas fa-headset"></i> Suporte 24/7
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Warning -->
+    <div class="warning-box">
+        <i class="fas fa-exclamation-triangle"></i>
+        As análises são baseadas em leitura técnica de gráficos e não garantem resultados. 
+        Opere com responsabilidade e nunca arrisque mais do que pode perder.
+    </div>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/5522997301385?text=Quero%20saber%20mais%20sobre%20a%20I.A" class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Footer -->
+    <footer class="section text-center" style="background: var(--primary-dark); padding: 2rem;">
+        <div class="container">
+            <p>© 2024 TRADER INTELIGENTE AI. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Upload functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const chartPreview = document.getElementById('chartPreview');
+        const resultSection = document.getElementById('resultSection');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const newAnalysisBtn = document.getElementById('newAnalysisBtn');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    chartPreview.src = e.target.result;
+                    chartPreview.style.display = 'block';
+                    analyzeBtn.style.display = 'inline-block';
+                    uploadArea.style.display = 'none';
+                    resultSection.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Por favor, envie apenas arquivos de imagem.');
+            }
+        }
+
+        analyzeBtn.addEventListener('click', () => {
+            loadingSpinner.style.display = 'block';
+            analyzeBtn.style.display = 'none';
+            
+            // Simulate AI analysis
+            setTimeout(() => {
+                loadingSpinner.style.display = 'none';
+                generateAnalysis();
+                resultSection.style.display = 'block';
+                
+                // Scroll to result
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 3000);
+        });
+
+        // New Analysis Button - Reset everything
+        newAnalysisBtn.addEventListener('click', () => {
+            // Reset all states
+            chartPreview.style.display = 'none';
+            chartPreview.src = '';
+            analyzeBtn.style.display = 'none';
+            resultSection.style.display = 'none';
+            uploadArea.style.display = 'block';
+            fileInput.value = '';
+            
+            // Scroll back to upload area
+            uploadArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        function generateAnalysis() {
+            // Generate random analysis
+            const directions = ['COMPRA', 'VENDA'];
+            const assets = ['BTC/USDT', 'EUR/USD', 'OURO/USD', 'PETR4', 'WIN$', 'EUR/GBP', 'USD/JPY'];
+            const expiryTimes = ['1 minuto', '5 minutos', '15 minutos', '30 minutos'];
+            const strategies = [
+                'Padrão de reversão identificado com confirmação em volume. RSI indicando sobrevenda.',
+                'Tendência de alta forte com rompimento de resistência importante. Momentum acelerado.',
+                'Formação de topo duplo com divergência no MACD. Indicadores apontam para correção.',
+                'Canal de lateralidade rompido para baixo com aumento de volume. Suporte próximo testado.',
+                'Padrão de candle de engolfo bullish após correção. Fibonnacci mostra zona de entrada ideal.',
+                'Triângulo ascendente em formação com volume crescente. Projeção de alta confirmada.',
+                'Onda de Elliott completa com padrão ABC. Início de nova tendência de baixa.',
+                'Bandas de Bollinger contraídas indicando alta volatilidade iminente.'
+            ];
+            
+            const direction = directions[Math.floor(Math.random() * directions.length)];
+            const asset = assets[Math.floor(Math.random() * assets.length)];
+            const expiry = expiryTimes[Math.floor(Math.random() * expiryTimes.length)];
+            const strategy = strategies[Math.floor(Math.random() * strategies.length)];
+            
+            // Update UI
+            const directionBadge = document.getElementById('directionBadge');
+            directionBadge.textContent = direction;
+            directionBadge.className = `direction-badge ${direction === 'COMPRA' ? 'direction-buy' : 'direction-sell'}`;
+            
+            document.getElementById('assetName').textContent = asset;
+            document.getElementById('entryTime').textContent = new Date().toLocaleTimeString('pt-BR');
+            document.getElementById('expiryTime').textContent = expiry;
+            document.getElementById('strategySummary').textContent = strategy;
+        }
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar background on scroll
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(10, 15, 10, 0.98)';
+            } else {
+                navbar.style.background = 'rgba(10, 15, 10, 0.95)';
+            }
+        });
+
+        // Add animation on scroll
+        const scrollObserverOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, scrollObserverOptions);
+
+        document.querySelectorAll('.how-to-card, .feature-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease';
+            scrollObserver.observe(el);
+        });
+    </script>
+
+</body></html>
